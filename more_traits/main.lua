@@ -28,6 +28,8 @@ mod.on_consume = function(params)
 
   local key = tasted_prefix .. food:get_type():str()
   if ch:get_value(key) ~= "" then return end
+  -- Read the name before marking it tasted, so the message has no "(tasted)" tag.
+  local name = food:tname(1, false, 0)
   ch:set_value(key, "1")
 
   local count = get_int(ch, absorbed_key) + 1
@@ -37,11 +39,7 @@ mod.on_consume = function(params)
   if ch:is_avatar() then
     gapi.add_msg(
       MsgType.good,
-      string.format(
-        gettext("Your body absorbs something new from the %s.  (%d kinds of food)"),
-        food:tname(1, false, 0),
-        count
-      )
+      string.format(gettext("Your body absorbs something new from the %s.  (%d kinds of food)"), name, count)
     )
   end
 end
