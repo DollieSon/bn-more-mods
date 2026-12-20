@@ -6,7 +6,8 @@ mod's `preload.lua` and in the JSON files.
 ## More Bionics
 
 All bionics are CBM items in the normal bionic loot groups (`bionics`, plus `bionics_common`,
-`bionics_mil` or `bionics_sci` where they fit). Install them like any other CBM.
+`bionics_mil` or `bionics_sci` where they fit). Install them like any other CBM. All of them can
+also be picked at character creation (`"starting_bionic": true`, cost in `points`).
 
 | Bionic | Type | Power | Effect |
 |---|---|---|---|
