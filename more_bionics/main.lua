@@ -192,9 +192,9 @@ local function reconstruct_once(who)
   local cfg = mod.config
   local portions = food:is_stackable() and math.max(1, food.charges) or 1
   local food_blocks =
-    math.floor(math.max(0, food:get_kcal()) * portions * cfg.reconstructor_efficiency / cfg.block_value)
+    math.floor(math.max(0, food:get_kcal()) * portions * cfg.reconstructor_efficiency / cfg.food_block_kcal)
   local water_blocks =
-    math.floor(math.max(0, food:get_quench()) * portions * cfg.reconstructor_efficiency / cfg.block_value)
+    math.floor(math.max(0, food:get_quench()) * portions * cfg.reconstructor_efficiency / cfg.water_block_quench)
   if food_blocks == 0 and water_blocks == 0 then
     gapi.add_msg(MsgType.info, gettext("There is too little in that to reconstruct."))
     return "too_small"

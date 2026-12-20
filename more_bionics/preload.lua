@@ -14,14 +14,16 @@ local mod = game.mod_runtime[game.current_mod]
 
 ---@class MoreBionicsConfig
 ---@field reconstructor_efficiency number share of calories and quench kept (0.9 = 90%)
----@field block_value integer kcal per food block and quench per water block
+---@field food_block_kcal integer kcal per food block (must match `calories` of mb_food_block)
+---@field water_block_quench integer quench per water block (must match `quench` of mb_water_block)
 ---@field nano_max_level integer highest Evolving Nano Machines level
 ---@field nano_percent_per_level integer stat percent per nano level
 ---@field scanner_max_books integer books the Book Scanner can learn from at once
 ---@field scanner_hours integer hours one scanned book takes
 mod.config = {
   reconstructor_efficiency = 0.9,
-  block_value = 10,
+  food_block_kcal = 50,
+  water_block_quench = 10,
   nano_max_level = 50,
   nano_percent_per_level = 1,
   scanner_max_books = 5,

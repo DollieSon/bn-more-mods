@@ -27,10 +27,10 @@ also be picked at character creation (`"starting_bionic": true`, cost in `points
 - After each conversion the picker opens again, so you can convert several items in one go. Press
   Esc to stop. Each conversion costs 10 kJ (the first is the activation cost); it stops when you run
   out of power.
-- Food blocks = round down(calories × 0.9 ÷ 10); water blocks = round down(quench × 0.9 ÷ 10),
+- Food blocks = round down(calories × 0.9 ÷ 50); water blocks = round down(quench × 0.9 ÷ 10),
   over the whole stack.
 - Rotten and poisonous food is accepted. Medicine is not.
-- Food blocks give 10 kcal and water blocks give 10 quench. Neither spoils.
+- Food blocks give 50 kcal and water blocks give 10 quench. Neither spoils.
 - Picking something too small to make one block costs nothing. Cancelling before the first
   conversion refunds the activation cost.
 

@@ -41,7 +41,7 @@
     "id": "mb_bio_food_reconstructor",
     "type": "bionic",
     "name": { "str": "Food Molecular Reconstructor" },
-    "description": "A molecular reassembler in your gut.  Activate it to break one food or drink (in your inventory or next to you) down into food blocks (10 kcal each) and water blocks (10 quench each) at 90% efficiency.  Rotten and poisonous food is accepted; the blocks are always clean.",
+    "description": "A molecular reassembler in your gut.  Activate it to break one food or drink (in your inventory or next to you) down into food blocks (50 kcal each) and water blocks (10 quench each) at 90% efficiency.  Rotten and poisonous food is accepted; the blocks are always clean.",
     "occupied_bodyparts": [ [ "torso", 4 ] ],
     "points": 3,
     "starting_bionic": true,
