@@ -176,27 +176,18 @@ local function reconstruct_target(it)
   return food
 end
 
----Turns one food or drink (stack) into food and water blocks at the configured efficiency.
----@param params table
-mod.food_reconstructor_activate = function(params)
-  ---@type Character
-  local who = params.user
-  if not who:is_avatar() then
-    mod.refund_power(who, cost_reconstructor)
-    return
-  end
-
+---Opens the picker once and converts the chosen food or drink (stack).
+---@param who Character
+---@return "converted"|"too_small"|"cancelled"
+local function reconstruct_once(who)
   local picked = gapi.inv_map_splice({
-    title = gettext("Reconstruct which food or drink?"),
+    title = gettext("Reconstruct which food or drink?  (Esc to stop)"),
     failure = gettext("You have nothing to reconstruct."),
     radius = 1,
     check = function(p) return reconstruct_target(p.item) ~= nil end,
   })
   local food = picked and reconstruct_target(picked)
-  if food == nil then
-    mod.refund_power(who, cost_reconstructor)
-    return
-  end
+  if food == nil then return "cancelled" end
 
   local cfg = mod.config
   local portions = food:is_stackable() and math.max(1, food.charges) or 1
@@ -206,8 +197,7 @@ mod.food_reconstructor_activate = function(params)
     math.floor(math.max(0, food:get_quench()) * portions * cfg.reconstructor_efficiency / cfg.block_value)
   if food_blocks == 0 and water_blocks == 0 then
     gapi.add_msg(MsgType.info, gettext("There is too little in that to reconstruct."))
-    mod.refund_power(who, cost_reconstructor)
-    return
+    return "too_small"
   end
 
   local name = food:tname(portions, false, 0)
@@ -223,6 +213,36 @@ mod.food_reconstructor_activate = function(params)
       water_blocks
     )
   )
+  return "converted"
+end
+
+---Converts food and drink one pick at a time until the player presses Esc or power runs out.
+---The activation cost pays for the first conversion; each later one costs the same again.
+---Nothing is charged for a cancelled or too-small pick.
+---@param params table
+mod.food_reconstructor_activate = function(params)
+  ---@type Character
+  local who = params.user
+  if not who:is_avatar() then
+    mod.refund_power(who, cost_reconstructor)
+    return
+  end
+
+  local converted = 0
+  while true do
+    if converted > 0 and who:get_power_level():to_joule() < cost_reconstructor:to_joule() then
+      gapi.add_msg(MsgType.info, gettext("You don't have enough bionic power to reconstruct more."))
+      break
+    end
+    local result = reconstruct_once(who)
+    if result == "cancelled" then break end
+    if result == "converted" then
+      if converted > 0 then who:mod_power_level(Energy.from_joule(-cost_reconstructor:to_joule())) end
+      converted = converted + 1
+    end
+  end
+
+  if converted == 0 then mod.refund_power(who, cost_reconstructor) end
 end
 
 -- ── Book Scanner ────────────────────────────────────────────────────────────
