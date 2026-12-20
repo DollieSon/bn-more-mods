@@ -1,0 +1,92 @@
+[
+  {
+    "id": "mb_bio_elbow_thrusters",
+    "type": "bionic",
+    "name": { "str": "Thrusted Elbows" },
+    "description": "Compact thrusters fire from your elbows as you swing.  While active, your melee attacks deal 8 more bash damage and you smash terrain and furniture with 50% more force, enough to break through things that would normally need a tool.",
+    "occupied_bodyparts": [ [ "arm_l", 3 ], [ "arm_r", 3 ] ],
+    "points": 3,
+    "flags": [ "BIONIC_TOGGLED" ],
+    "act_cost": "10 J",
+    "react_cost": "10 J",
+    "time": 1,
+    "bio_enchantments": [
+      {
+        "conditions": [ "ACTIVE" ],
+        "values": [ { "value": "MELEE_DAMAGE_BASH", "add": 8 }, { "value": "SMASH_STRENGTH", "multiply": 0.5 } ]
+      }
+    ]
+  },
+  {
+    "id": "mb_bio_wrist_joint",
+    "type": "bionic",
+    "name": { "str": "Triple Jointed Wrist" },
+    "description": "An extra powered joint in each wrist whips thrown objects forward.  While active, thrown items fly 50% farther and hit 20% harder.",
+    "occupied_bodyparts": [ [ "hand_l", 1 ], [ "hand_r", 1 ] ],
+    "points": 2,
+    "flags": [ "BIONIC_TOGGLED" ],
+    "act_cost": "5 J",
+    "react_cost": "5 J",
+    "time": 1,
+    "bio_enchantments": [
+      {
+        "conditions": [ "ACTIVE" ],
+        "values": [ { "value": "THROW_RANGE", "multiply": 0.5 }, { "value": "THROW_DAMAGE", "multiply": 0.2 } ]
+      }
+    ]
+  },
+  {
+    "id": "mb_bio_food_reconstructor",
+    "type": "bionic",
+    "name": { "str": "Food Molecular Reconstructor" },
+    "description": "A molecular reassembler in your gut.  Activate it to break one food or drink (in your inventory or next to you) down into food blocks (10 kcal each) and water blocks (10 quench each) at 90% efficiency.  Rotten and poisonous food is accepted; the blocks are always clean.",
+    "occupied_bodyparts": [ [ "torso", 4 ] ],
+    "points": 3,
+    "act_cost": "10 kJ"
+  },
+  {
+    "id": "mb_bio_nano_machines",
+    "type": "bionic",
+    "name": { "str": "Evolving Nano Machines" },
+    "description": "A swarm of nanomachines that feeds on the power your bionics spend.  Every level they reach raises all your base stats by 1%; the fractions add up until they make a whole point.  Each level needs more power than the last.",
+    "occupied_bodyparts": [ [ "torso", 2 ], [ "head", 1 ] ],
+    "points": 5
+  },
+  {
+    "id": "mb_bio_skeletal_power",
+    "type": "bionic",
+    "name": { "str": "Skeletal Power Storage" },
+    "capacity": "780 kJ",
+    "description": "Power cells threaded through your bones.  Increases your power capacity by 780 kJ.",
+    "occupied_bodyparts": [ [ "torso", 4 ], [ "arm_l", 2 ], [ "arm_r", 2 ], [ "leg_l", 2 ], [ "leg_r", 2 ] ],
+    "flags": [ "BIONIC_SHOCKPROOF" ],
+    "points": 4
+  },
+  {
+    "id": "mb_bio_xray_optics",
+    "type": "bionic",
+    "name": { "str": "X-ray Optics" },
+    "description": "Your eyes can see through the walls of furniture.  You see what is inside dressers, lockers, crates and other containers up to 3 tiles away, and you can pick items up from them without walking over.",
+    "occupied_bodyparts": [ [ "eyes", 1 ] ],
+    "points": 3,
+    "bio_enchantments": [ { "values": [ { "value": "CONTAINER_VIEW_RANGE", "add": 2 } ] } ]
+  },
+  {
+    "id": "mb_bio_book_scanner",
+    "type": "bionic",
+    "name": { "str": "Book Scanner" },
+    "description": "A scanner that burns a book page by page and feeds it straight into your memory.  Activate it to destroy a book and learn from it over 3 days: one skill level, plus every recipe in it.  Up to 5 books at a time.",
+    "occupied_bodyparts": [ [ "head", 2 ], [ "eyes", 1 ] ],
+    "points": 4,
+    "act_cost": "50 kJ"
+  },
+  {
+    "id": "mb_bio_booming_larynx",
+    "type": "bionic",
+    "name": { "str": "Booming Larynx" },
+    "description": "An amplified voice box.  Activate it to let out an ear-piercing yell: hostile creatures within 4 tiles take 15 bash damage and are briefly stunned, and the noise carries 12 tiles.",
+    "occupied_bodyparts": [ [ "mouth", 2 ], [ "torso", 1 ] ],
+    "points": 3,
+    "act_cost": "100 kJ"
+  }
+]

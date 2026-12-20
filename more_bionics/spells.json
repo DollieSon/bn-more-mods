@@ -1,0 +1,41 @@
+[
+  {
+    "id": "mb_booming_yell",
+    "type": "SPELL",
+    "name": { "str": "Booming Yell" },
+    "description": "An ear-piercing yell that hurts and stuns hostile creatures around you.",
+    "message": "",
+    "valid_targets": [ "hostile" ],
+    "effect": "target_attack",
+    "effect_str": "stunned",
+    "damage_type": "bash",
+    "min_damage": 15,
+    "max_damage": 15,
+    "min_aoe": 4,
+    "max_aoe": 4,
+    "min_range": 0,
+    "max_range": 0,
+    "min_duration": 200,
+    "max_duration": 200,
+    "energy_source": "NONE",
+    "base_casting_time": 0,
+    "flags": [ "SILENT", "NO_HANDS", "NO_LEGS" ],
+    "extra_effects": [ { "id": "mb_booming_yell_noise" } ]
+  },
+  {
+    "id": "mb_booming_yell_noise",
+    "type": "SPELL",
+    "name": { "str": "Booming Yell Noise" },
+    "description": "The noise of a booming yell.",
+    "message": "",
+    "valid_targets": [ "self", "ground", "hostile", "ally" ],
+    "effect": "noise",
+    "min_damage": 12,
+    "max_damage": 12,
+    "min_range": 0,
+    "max_range": 0,
+    "energy_source": "NONE",
+    "base_casting_time": 0,
+    "flags": [ "NO_HANDS", "NO_LEGS" ]
+  }
+]

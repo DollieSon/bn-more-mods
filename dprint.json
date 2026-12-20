@@ -1,0 +1,41 @@
+{
+  "incremental": false,
+  "includes": [
+    "*.md",
+    "docs/**/*.md",
+    "**/*.json",
+    "**/*.lua"
+  ],
+  "excludes": [],
+  "markdown": {
+    "deno": true,
+    "lineWidth": 100,
+    "textWrap": "maintain"
+  },
+  "json": {
+    "associations": [
+      "dprint.json"
+    ],
+    "deno": true,
+    "lineWidth": 100
+  },
+  "bnJson": {
+    "associations": [
+      "more_*/**/*.json"
+    ]
+  },
+  "stylua": {
+    "associations": [
+      "**/*.lua"
+    ],
+    "collapseSimpleStatement": "Always",
+    "indentWidth": 2,
+    "lineWidth": 120
+  },
+  "plugins": [
+    "https://plugins.dprint.dev/markdown-0.20.0.wasm",
+    "https://plugins.dprint.dev/json-0.21.3.wasm",
+    "https://plugins.dprint.dev/cataclysmbn/bn-json-v0.2.0.wasm@602999e1f212d55597d5dafce106aef2b66392a574d9e0236ddba3cc9d18441c",
+    "https://plugins.dprint.dev/RubixDev/stylua-v0.2.1.wasm"
+  ]
+}

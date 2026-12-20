@@ -1,0 +1,60 @@
+[
+  {
+    "type": "character_value",
+    "id": "mt_absorbed_foods",
+    "var_value": "mt_absorbed_foods",
+    "min_value": 0,
+    "desc": "kinds of food eaten"
+  },
+  {
+    "type": "mutation",
+    "id": "mt_absorbent_eater",
+    "name": { "str": "Absorbent Eater" },
+    "points": 3,
+    "description": "Your body keeps something from every new kind of food.  The first time you eat or drink each kind of food, you gain 1 maximum HP on every body part, permanently.  Food you have already eaten is marked (tasted).",
+    "starting_trait": true,
+    "valid": false,
+    "flags": [ "SHOW_TASTED_FOOD" ],
+    "mut_enchantments": [ { "values": [ { "value": "HEALTH_POINTS", "add": { "val": "mt_absorbed_foods", "per": 1 } } ] } ]
+  },
+  {
+    "type": "mutation",
+    "id": "mt_hate_fueled",
+    "name": { "str": "Hate Fueled" },
+    "points": 2,
+    "description": "Enemies make you stronger.  Each hostile creature you can see within 3 tiles raises your Strength, Dexterity, Intelligence and Perception by 5% of their base value, up to 50% (10 hostiles).  Fractions round down.",
+    "starting_trait": true,
+    "valid": false
+  },
+  {
+    "type": "mutation",
+    "id": "mt_second_stomach",
+    "name": { "str": "Second Stomach" },
+    "points": 1,
+    "description": "You have a second stomach.  You can store 50% more food, and drink 50% more water before you are full.",
+    "starting_trait": true,
+    "valid": false,
+    "kcal_scale": 0.5,
+    "mut_enchantments": [ { "values": [ { "value": "WATER_CAPACITY", "multiply": 0.5 } ] } ]
+  },
+  {
+    "type": "mutation",
+    "id": "mt_over_adaptive",
+    "name": { "str": "Over-Adaptive" },
+    "points": 3,
+    "description": "Your body adapts to whatever you wear.  Encumbrance from worn clothing, armor and bags is 30% lower.  Encumbrance from mutations and bionics is not changed.",
+    "starting_trait": true,
+    "valid": false,
+    "mut_enchantments": [ { "values": [ { "value": "ENCUMBRANCE_WORN", "multiply": -0.3 } ] } ]
+  },
+  {
+    "type": "mutation",
+    "id": "mt_perceptive_eyes",
+    "name": { "str": "Perceptive Eyes" },
+    "points": 2,
+    "description": "You judge distance with uncanny precision.  Guns, bows, crossbows and slings reach 20% farther.",
+    "starting_trait": true,
+    "valid": false,
+    "mut_enchantments": [ { "values": [ { "value": "RANGED_RANGE", "multiply": 0.2 } ] } ]
+  }
+]

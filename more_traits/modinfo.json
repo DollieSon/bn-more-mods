@@ -1,0 +1,12 @@
+[
+  {
+    "type": "MOD_INFO",
+    "id": "more_traits",
+    "name": "More Traits",
+    "authors": [ "DollieSon" ],
+    "description": "Adds five starting traits: Absorbent Eater, Hate Fueled, Second Stomach, Over-Adaptive and Perceptive Eyes.  Needs the engine changes listed in the README.",
+    "category": "content",
+    "lua_api_version": 2,
+    "dependencies": [ "bn" ]
+  }
+]
