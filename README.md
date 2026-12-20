@@ -12,8 +12,7 @@ See [`docs/DESIGN.md`](docs/DESIGN.md) for what every bionic and trait does.
 ## Requirements
 
 Some features need engine support that stock Bright Nights does not have yet. Build the game from
-the `feat/more-mods-engine-support` branch of
-[DollieSon/Cataclysm-BN](https://github.com/DollieSon/Cataclysm-BN). That branch adds:
+the `main` branch of [DollieSon/Cataclysm-BN](https://github.com/DollieSon/Cataclysm-BN). It adds:
 
 - enchantment values `SMASH_STRENGTH`, `THROW_RANGE`, `THROW_DAMAGE`, `WATER_CAPACITY`,
   `ENCUMBRANCE_WORN`, `CONTAINER_VIEW_RANGE`
