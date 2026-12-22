@@ -9,16 +9,18 @@ All bionics are CBM items in the normal bionic loot groups (`bionics`, plus `bio
 `bionics_mil` or `bionics_sci` where they fit). Install them like any other CBM. All of them can
 also be picked at character creation (`"starting_bionic": true`, cost in `points`).
 
-| Bionic                       | Type      | Power          | Effect                                                                              |
-| ---------------------------- | --------- | -------------- | ----------------------------------------------------------------------------------- |
-| Thrusted Elbows              | toggled   | 10 J per turn  | +8 bash damage on melee attacks; smash strength ×1.5 against terrain and furniture  |
-| Triple Jointed Wrist         | toggled   | 5 J per turn   | thrown items fly 50% farther and deal 20% more damage                               |
-| Food Molecular Reconstructor | activated | 10 kJ per use  | converts one food or drink (stack) into food and water blocks                       |
-| Evolving Nano Machines       | passive   | none           | levels up from spent bionic power; +1% to all base stats per level                  |
-| Skeletal Power Storage       | passive   | none           | +780 kJ power capacity                                                              |
-| X-ray Optics                 | passive   | none           | see into and pick up from furniture containers up to 3 tiles away                   |
-| Book Scanner                 | activated | 50 kJ per scan | burns a book and teaches it over 3 days                                             |
-| Booming Larynx               | activated | 100 kJ per use | 15 bash damage and a 2-turn stun to hostiles within 4 tiles; noise carries 12 tiles |
+| Bionic                       | Type      | Power          | Effect                                                                                 |
+| ---------------------------- | --------- | -------------- | -------------------------------------------------------------------------------------- |
+| Thrusted Elbows              | toggled   | 10 J per turn  | +8 bash damage on melee attacks; smash strength ×1.5 against terrain and furniture     |
+| Triple Jointed Wrist         | toggled   | 5 J per turn   | thrown items fly 50% farther and deal 20% more damage                                  |
+| Food Molecular Reconstructor | activated | 10 kJ per use  | converts one food or drink (stack) into food and water blocks                          |
+| Evolving Nano Machines       | passive   | none           | levels up from spent bionic power; +1% to all base stats per level                     |
+| Skeletal Power Storage       | passive   | none           | +780 kJ power capacity                                                                 |
+| X-ray Optics                 | passive   | none           | see into and pick up from furniture containers up to 3 tiles away                      |
+| Book Scanner                 | activated | 50 kJ per scan | burns a book and teaches it over 3 days                                                |
+| Booming Larynx               | activated | 100 kJ per use | 15 bash damage and a 2-turn stun to hostiles within 4 tiles; noise carries 12 tiles    |
+| Thrumper                     | activated | 50 kJ per use  | plants a sonic charge that goes off after 1 s – 5 min; creatures hear it 60 tiles away |
+| Bacterium Desolver           | activated | 20 kJ per item | makes one rotten food or drink (stack) fresh again                                     |
 
 ### Food Molecular Reconstructor
 
@@ -79,6 +81,33 @@ also be picked at character creation (`"starting_bionic": true`, cost in `points
 
 - Hits every hostile creature within 4 tiles; you and friendly creatures are not hurt.
 - Cast through the spell system (`mb_booming_yell` in `spells.json`).
+
+### Thrumper
+
+- Pick an adjacent tile (or your own) with ground to plant in; walls and other impassable terrain
+  are refused. Then pick a timer: 1, 5, 10 or 30 seconds, 1, 2, 3 or 5 minutes, or a custom number
+  of seconds (1–300). One second is one turn.
+- A `thrumper charge` item is left on the tile. The game runs its timer like a grenade's, so it
+  goes off even if you walk away. If you leave the area, it goes off when you come back.
+- When the timer runs out, it makes a loud noise ("a deep, pounding THRUMP!") at the charge's
+  position that creatures hear up to 60 tiles away in the open, then the charge is destroyed.
+  Walls and terrain muffle it as they do any other sound. It does no damage.
+- The charge can be picked up while its timer runs; it then goes off where you are.
+- Cancelling the tile or timer menu refunds the activation cost.
+- Range and longest timer are `thrumper_range_tiles` and `thrumper_max_seconds` in `mod.config`.
+
+### Bacterium Desolver
+
+- Pick a rotten food or drink in your inventory or on an adjacent tile. A drink in a container is
+  restored and the container is kept. Only rotten items are offered.
+- The whole item or stack becomes fresh, and it starts to spoil again from now at its normal rate.
+  Poison and other properties are not changed.
+- Food that has rotted away completely (at 2× its shelf life) is gone and cannot be restored.
+- Like the Reconstructor, the picker opens again after each item; each one costs 20 kJ (the
+  first is the activation cost) and it stops when you run out of power. Cancelling before the
+  first item refunds the activation cost.
+- `desolver_relative_rot` in `mod.config` sets how fresh it gets (0 = fresh, 0.5 = half of its
+  shelf life used).
 
 ## More Traits
 

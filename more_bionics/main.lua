@@ -9,10 +9,13 @@ local bio_scanner = BionicDataId.new("mb_bio_book_scanner")
 local item_food_block = ItypeId.new("mb_food_block")
 local item_water_block = ItypeId.new("mb_water_block")
 local spell_yell = SpellTypeId.new("mb_booming_yell")
+local item_thrumper_charge = ItypeId.new("mb_thrumper_charge")
 
 -- Must match `act_cost` in bionics.json: refunded when the player cancels.
 local cost_reconstructor = Energy.from_kilojoule(10)
 local cost_scanner = Energy.from_kilojoule(50)
+local cost_thrumper = Energy.from_kilojoule(50)
+local cost_desolver = Energy.from_kilojoule(20)
 
 -- ── Shared helpers ──────────────────────────────────────────────────────────
 
@@ -158,6 +161,50 @@ mod.refund_power = function(who, cost)
   end
 end
 
+---@alias BatchStepResult "done"|"skipped"|"cancelled"
+
+---Runs `step` (one pick in a picker) again and again until the player presses Esc or power runs
+---out. The activation cost pays for the first "done" step; each later one costs `cost` again.
+---Nothing is charged for a "skipped" or "cancelled" step; with no "done" step at all, the
+---activation cost is refunded.
+---@param who Character
+---@param cost Energy
+---@param step fun(who: Character): BatchStepResult
+---@param no_power_msg string shown when power runs out
+local function run_batch(who, cost, step, no_power_msg)
+  local done = 0
+  while true do
+    if done > 0 and who:get_power_level():to_joule() < cost:to_joule() then
+      gapi.add_msg(MsgType.info, no_power_msg)
+      break
+    end
+    local result = step(who)
+    if result == "cancelled" then break end
+    if result == "done" then
+      if done > 0 then who:mod_power_level(Energy.from_joule(-cost:to_joule())) end
+      done = done + 1
+    end
+  end
+
+  if done == 0 then mod.refund_power(who, cost) end
+end
+
+---Returns the food or drink in a picked item: the item itself, or the drink inside a container.
+---@param it Item
+---@return Item?
+local function comestible_in(it)
+  if it:is_comestible() then return it end
+  if not it:is_container() or it:is_container_empty() then return nil end
+  local food = it:get_contained()
+  if food == nil or not food:is_comestible() then return nil end
+  return food
+end
+
+---Number of portions in a food or drink (the stack size for stackable items).
+---@param food Item
+---@return integer
+local function portions_of(food) return food:is_stackable() and math.max(1, food.charges) or 1 end
+
 -- ── Food Molecular Reconstructor ────────────────────────────────────────────
 
 ---Returns the food or drink to convert for a picked item (the item itself, or the drink inside a
@@ -165,12 +212,8 @@ end
 ---@param it Item
 ---@return Item?
 local function reconstruct_target(it)
-  local food = it
-  if not food:is_comestible() then
-    if not it:is_container() or it:is_container_empty() then return nil end
-    food = it:get_contained()
-    if food == nil or not food:is_comestible() then return nil end
-  end
+  local food = comestible_in(it)
+  if food == nil then return nil end
   if food:is_medication() then return nil end
   if food:get_kcal() <= 0 and food:get_quench() <= 0 then return nil end
   return food
@@ -178,7 +221,7 @@ end
 
 ---Opens the picker once and converts the chosen food or drink (stack).
 ---@param who Character
----@return "converted"|"too_small"|"cancelled"
+---@return BatchStepResult
 local function reconstruct_once(who)
   local picked = gapi.inv_map_splice({
     title = gettext("Reconstruct which food or drink?  (Esc to stop)"),
@@ -190,14 +233,14 @@ local function reconstruct_once(who)
   if food == nil then return "cancelled" end
 
   local cfg = mod.config
-  local portions = food:is_stackable() and math.max(1, food.charges) or 1
+  local portions = portions_of(food)
   local food_blocks =
     math.floor(math.max(0, food:get_kcal()) * portions * cfg.reconstructor_efficiency / cfg.food_block_kcal)
   local water_blocks =
     math.floor(math.max(0, food:get_quench()) * portions * cfg.reconstructor_efficiency / cfg.water_block_quench)
   if food_blocks == 0 and water_blocks == 0 then
     gapi.add_msg(MsgType.info, gettext("There is too little in that to reconstruct."))
-    return "too_small"
+    return "skipped"
   end
 
   local name = food:tname(portions, false, 0)
@@ -213,12 +256,10 @@ local function reconstruct_once(who)
       water_blocks
     )
   )
-  return "converted"
+  return "done"
 end
 
 ---Converts food and drink one pick at a time until the player presses Esc or power runs out.
----The activation cost pays for the first conversion; each later one costs the same again.
----Nothing is charged for a cancelled or too-small pick.
 ---@param params table
 mod.food_reconstructor_activate = function(params)
   ---@type Character
@@ -227,22 +268,54 @@ mod.food_reconstructor_activate = function(params)
     mod.refund_power(who, cost_reconstructor)
     return
   end
+  run_batch(
+    who,
+    cost_reconstructor,
+    reconstruct_once,
+    gettext("You don't have enough bionic power to reconstruct more.")
+  )
+end
 
-  local converted = 0
-  while true do
-    if converted > 0 and who:get_power_level():to_joule() < cost_reconstructor:to_joule() then
-      gapi.add_msg(MsgType.info, gettext("You don't have enough bionic power to reconstruct more."))
-      break
-    end
-    local result = reconstruct_once(who)
-    if result == "cancelled" then break end
-    if result == "converted" then
-      if converted > 0 then who:mod_power_level(Energy.from_joule(-cost_reconstructor:to_joule())) end
-      converted = converted + 1
-    end
+-- ── Bacterium Desolver ──────────────────────────────────────────────────────
+
+---Returns the rotten food or drink in a picked item, or nil when it has none.
+---@param it Item
+---@return Item?
+local function desolve_target(it)
+  local food = comestible_in(it)
+  if food == nil or not food:rotten() then return nil end
+  return food
+end
+
+---Opens the picker once and makes the chosen rotten food or drink (stack) fresh again.
+---@param who Character
+---@return BatchStepResult
+local function desolve_once(who)
+  local picked = gapi.inv_map_splice({
+    title = gettext("Restore which spoiled food or drink?  (Esc to stop)"),
+    failure = gettext("You have no spoiled food or drink."),
+    radius = 1,
+    check = function(p) return desolve_target(p.item) ~= nil end,
+  })
+  local food = picked and desolve_target(picked)
+  if food == nil then return "cancelled" end
+
+  local name = food:tname(portions_of(food), false, 0)
+  food:set_relative_rot(mod.config.desolver_relative_rot)
+  gapi.add_msg(MsgType.good, string.format(gettext("The bacteria in the %s dissolve away."), name))
+  return "done"
+end
+
+---Restores spoiled food and drink one pick at a time until the player presses Esc or power runs out.
+---@param params table
+mod.desolver_activate = function(params)
+  ---@type Character
+  local who = params.user
+  if not who:is_avatar() then
+    mod.refund_power(who, cost_desolver)
+    return
   end
-
-  if converted == 0 then mod.refund_power(who, cost_reconstructor) end
+  run_batch(who, cost_desolver, desolve_once, gettext("You don't have enough bionic power to restore more."))
 end
 
 -- ── Book Scanner ────────────────────────────────────────────────────────────
@@ -487,6 +560,110 @@ mod.booming_larynx_activate = function(params)
   local who = params.user
   SpellSimple.new(spell_yell, true):cast(who, who:get_pos_ms())
   if who:is_avatar() then gapi.add_msg(MsgType.warning, gettext("You let out an ear-piercing yell!")) end
+end
+
+-- ── Thrumper ────────────────────────────────────────────────────────────────
+
+-- Timer choices offered in the menu, in seconds; longer ones than the config allows are hidden.
+local thrumper_presets = { 1, 5, 10, 30, 60, 120, 180, 300 }
+
+---Formats a number of seconds as "45 seconds", "2 minutes" or "1 minute 30 seconds".
+---@param seconds integer
+---@return string
+local function format_seconds(seconds)
+  local minutes, rest = seconds // 60, seconds % 60
+  local parts = {}
+  if minutes > 0 then
+    table.insert(parts, string.format(locale.vgettext("%d minute", "%d minutes", minutes), minutes))
+  end
+  if rest > 0 or minutes == 0 then
+    table.insert(parts, string.format(locale.vgettext("%d second", "%d seconds", rest), rest))
+  end
+  return table.concat(parts, " ")
+end
+
+---Asks for the timer: a preset, or a custom number of seconds. Returns nil when cancelled.
+---@return integer?
+local function thrumper_pick_seconds()
+  local max_seconds = mod.config.thrumper_max_seconds
+  local presets = {}
+  for _, s in ipairs(thrumper_presets) do
+    if s <= max_seconds then table.insert(presets, s) end
+  end
+
+  local menu = UiList.new()
+  menu:title(gettext("Set the thrumper's timer"))
+  for i, s in ipairs(presets) do
+    menu:add(i, format_seconds(s))
+  end
+  local custom = #presets + 1
+  menu:add(custom, gettext("Custom…"))
+  local choice = menu:query()
+  if choice >= 1 and choice < custom then return presets[choice] end
+  if choice ~= custom then return nil end
+
+  local popup = PopupInputStr.new()
+  popup:title(string.format(gettext("Seconds until it goes off (1-%d):"), max_seconds))
+  local seconds = popup:query_int()
+  if seconds == nil or seconds < 1 then return nil end
+  return math.min(seconds, max_seconds)
+end
+
+---Plants a thrumper charge on an adjacent tile with a timer the player picks.
+---The charge is a real item: the game counts its timer down (1 per turn) and runs
+---`MB_THRUMPER_GO_OFF` when it reaches zero, even if the player has walked away.
+---@param params table
+mod.thrumper_activate = function(params)
+  ---@type Character
+  local who = params.user
+  if not who:is_avatar() then
+    mod.refund_power(who, cost_thrumper)
+    return
+  end
+
+  local pos = gapi.choose_adjacent(gettext("Plant the thrumper charge where?"), false)
+  if pos == nil then
+    mod.refund_power(who, cost_thrumper)
+    return
+  end
+  local here = gapi.get_map()
+  if here:get_ter_at(pos):obj():get_movecost() <= 0 then
+    gapi.add_msg(MsgType.info, gettext("There is no ground there to plant it in."))
+    mod.refund_power(who, cost_thrumper)
+    return
+  end
+
+  local seconds = thrumper_pick_seconds()
+  if seconds == nil then
+    mod.refund_power(who, cost_thrumper)
+    return
+  end
+
+  local charge = gapi.create_item(item_thrumper_charge, -1)
+  -- activate() resets the counter to the type's countdown_interval, so set the timer after it.
+  charge:activate()
+  charge:set_counter(seconds)
+  if here:add_item(pos, charge) ~= nil then
+    gapi.add_msg(MsgType.info, gettext("There is no room there for the charge."))
+    mod.refund_power(who, cost_thrumper)
+    return
+  end
+  gapi.add_msg(
+    MsgType.good,
+    string.format(
+      gettext("You drive a thrumper charge into the ground.  It will go off in %s."),
+      format_seconds(seconds)
+    )
+  )
+end
+
+---`countdown_action` of a thrumper charge: a loud noise at the charge's position. The game
+---destroys the charge afterwards (`countdown_destroy`).
+---@param params table
+---@return integer
+mod.thrumper_go_off = function(params)
+  gapi.sound(params.pos, Sound.from_tile_range(mod.config.thrumper_range_tiles), gettext("a deep, pounding THRUMP!"))
+  return 0
 end
 
 -- ── Bionic menu info ────────────────────────────────────────────────────────

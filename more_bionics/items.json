@@ -88,6 +88,51 @@
     "difficulty": 7
   },
   {
+    "id": "mb_bio_thrumper",
+    "copy-from": "bionic_general",
+    "type": "BIONIC_ITEM",
+    "name": { "str": "Thrumper CBM" },
+    "looks_like": "bio_int_enhancer",
+    "description": "A forearm fabricator that builds timed sonic charges.  Planted charges go off with a THRUMP heard 60 tiles away.",
+    "price": "6 kUSD",
+    "weight": "500 g",
+    "difficulty": 7
+  },
+  {
+    "id": "mb_bio_bacterium_desolver",
+    "copy-from": "bionic_general",
+    "type": "BIONIC_ITEM",
+    "name": { "str": "Bacterium Desolver CBM" },
+    "looks_like": "bio_int_enhancer",
+    "description": "Enzyme glands for the palms.  They dissolve the bacteria in rotten food and drink and make them fresh again.",
+    "price": "10 kUSD",
+    "weight": "200 g",
+    "difficulty": 8
+  },
+  {
+    "id": "mb_thrumper_charge",
+    "type": "GENERIC",
+    "category": "tools",
+    "name": { "str": "thrumper charge" },
+    "description": "A fist-sized sonic charge made by a Thrumper CBM.  Its timer is running.  When it runs out, the charge lets out a deep THRUMP that creatures hear from far away, then crumbles.",
+    "weight": "300 g",
+    "volume": "250 ml",
+    "price": "0 cent",
+    "price_postapoc": "0 cent",
+    "material": [ "steel" ],
+    "symbol": "*",
+    "color": "yellow",
+    "countdown_interval": 1,
+    "countdown_destroy": true,
+    "countdown_action": "MB_THRUMPER_GO_OFF",
+    "flags": [ "TRADER_AVOID" ]
+  },
+  {
+    "type": "item_action",
+    "id": "MB_THRUMPER_GO_OFF",
+    "name": { "str": "Go off" }
+  },
+  {
     "type": "COMESTIBLE",
     "id": "mb_food_block",
     "name": { "str": "food block" },

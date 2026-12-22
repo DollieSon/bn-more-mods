@@ -4,7 +4,7 @@
     "id": "more_bionics",
     "name": "More Bionics",
     "authors": [ "DollieSon" ],
-    "description": "Adds eight bionics: Thrusted Elbows, Triple Jointed Wrist, Food Molecular Reconstructor, Evolving Nano Machines, Skeletal Power Storage, X-ray Optics, Book Scanner and Booming Larynx.  Needs the engine changes listed in the README.",
+    "description": "Adds ten bionics: Thrusted Elbows, Triple Jointed Wrist, Food Molecular Reconstructor, Evolving Nano Machines, Skeletal Power Storage, X-ray Optics, Book Scanner, Booming Larynx, Thrumper and Bacterium Desolver.  Needs the engine changes listed in the README.",
     "category": "content",
     "lua_api_version": 2,
     "dependencies": [ "bn" ]

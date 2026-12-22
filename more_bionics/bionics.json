@@ -96,5 +96,25 @@
     "points": 3,
     "starting_bionic": true,
     "act_cost": "100 kJ"
+  },
+  {
+    "id": "mb_bio_thrumper",
+    "type": "bionic",
+    "name": { "str": "Thrumper" },
+    "description": "A fabricator in your forearm builds a small sonic charge.  Activate it to drive the charge into the ground next to you and set its timer, from 1 second to 5 minutes.  When the timer runs out, the charge lets out a deep, pounding THRUMP that creatures hear up to 60 tiles away.",
+    "occupied_bodyparts": [ [ "arm_r", 2 ], [ "torso", 1 ] ],
+    "points": 2,
+    "starting_bionic": true,
+    "act_cost": "50 kJ"
+  },
+  {
+    "id": "mb_bio_bacterium_desolver",
+    "type": "bionic",
+    "name": { "str": "Bacterium Desolver" },
+    "description": "Glands in your palms release an enzyme that dissolves the bacteria and fungi in spoiled food.  Activate it to make rotten food or drink (in your inventory or next to you) fresh again, one item or stack at a time.  Food that has already rotted away cannot be saved.",
+    "occupied_bodyparts": [ [ "hand_l", 1 ], [ "hand_r", 1 ] ],
+    "points": 3,
+    "starting_bionic": true,
+    "act_cost": "20 kJ"
   }
 ]
