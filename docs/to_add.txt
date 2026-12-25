@@ -1,0 +1,5 @@
+Bionics:
+Thrumper - you can implant a sonic bomb in the ground that make noise (60 tiles radius) after a set amount of time (1s-5minutes).
+Bacterium Desolver - you can convert spoiled food back to their pre-spoiled state
+Traits:
+
